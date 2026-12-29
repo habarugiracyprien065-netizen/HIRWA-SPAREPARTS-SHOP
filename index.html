@@ -1504,7 +1504,7 @@ nav{background:#fff}
 
         <div class="infoGrid">
             <div class="infoCard">
-                <img class="cardPhoto" src="images/workplace.jpg" alt="Town and city location" loading="lazy">
+                 
                 <h3>Location</h3>
                 <p>Musanze, Rwanda</p>
             </div>
@@ -7959,7 +7959,7 @@ function captureCustomerLocation(){
             customerLocation = null;
             mapLink.hidden = true;
             clearButton.hidden = true;
-            button.textContent = "📍 Try sharing location again";
+            button.textContent = " Try sharing location again";
             button.disabled = false;
             if(error.code === error.PERMISSION_DENIED){
                 status.textContent = "Location permission was not granted. You can still enter your delivery address or a nearby landmark manually.";
@@ -7979,7 +7979,7 @@ function clearCustomerLocation(){
     const status = document.getElementById("customerLocationStatus");
     const mapLink = document.getElementById("customerLocationMapLink");
     const clearButton = document.getElementById("clearLocationButton");
-    if(button){ button.textContent = "📍 Use my current location"; button.disabled = false; }
+    if(button){ button.textContent = " Use my current location"; button.disabled = false; }
     if(status) status.textContent = "Location not shared.";
     if(mapLink) mapLink.hidden = true;
     if(clearButton) clearButton.hidden = true;
