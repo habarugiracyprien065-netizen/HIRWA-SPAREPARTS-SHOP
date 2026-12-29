@@ -3,6 +3,12 @@
 <head><meta name="google-site-verification" content="ZsQaXrP07bLDxVm0QEHo2QrXF9xMdwtiYnSTwiOOp64" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<base href="/">
+<meta name="description" content="Find quality vehicle spare parts at HIRWA SPAREPARTS SHOP in Musanze, Rwanda. Browse vehicle categories and order through WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HIRWA SPAREPARTS SHOP | Quality Vehicle Parts in Musanze">
+<meta property="og:description" content="Browse quality vehicle spare parts in Musanze, Rwanda.">
+<link rel="canonical" href="/">
 
 <title>HIRWA SPAREPARTS SHOP | Quality Vehicle Parts in Musanze</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -7294,7 +7300,9 @@ window.hirwaApplyCloudCatalog = function(payload){
   if(payload.categories.length) categories = payload.categories;
   if(payload.products.length) products = payload.products;
   displayCategories();
-  if(currentCategory && categories.some(c=>c.id===currentCategory)) displayProducts(currentCategory, document.getElementById("searchInput")?.value||"");
+  // Re-resolve a direct category URL after the cloud catalogue has loaded.
+  if(typeof syncRouteFromLocation === "function") syncRouteFromLocation();
+  else if(currentCategory && categories.some(c=>String(c.id)===String(currentCategory))) displayProducts(currentCategory, document.getElementById("searchInput")?.value||"");
 };
 
 
@@ -7411,22 +7419,65 @@ displayCategories();
 
 let currentCategory="";
 
+/* ========================================================
+   CATEGORY PAGE URLS + SEARCH ENGINE METADATA
+   Each category gets a shareable route such as /category/sinotruk.
+======================================================== */
+function getCategorySlug(category){
+    const source = category?.slug || category?.name || category?.id || "category";
+    const slug = String(source)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    return slug || String(category?.id || "category");
+}
 
-function openCategory(id){
+function setPageMetadata(title, description, canonicalPath){
+    document.title = title;
+    let descriptionTag = document.querySelector('meta[name="description"]');
+    if(!descriptionTag){
+        descriptionTag = document.createElement("meta");
+        descriptionTag.name = "description";
+        document.head.appendChild(descriptionTag);
+    }
+    descriptionTag.content = description;
 
-    currentCategory=id;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if(ogTitle) ogTitle.content = title;
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if(ogDescription) ogDescription.content = description;
 
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if(!canonical){
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+    }
+    canonical.href = new URL(canonicalPath, window.location.origin).href;
+}
 
-    const category =
-    categories.find(
-        c => c.id===id
+function updateHomeMetadata(){
+    setPageMetadata(
+        "HIRWA SPAREPARTS SHOP | Quality Vehicle Parts in Musanze",
+        "Find quality vehicle spare parts at HIRWA SPAREPARTS SHOP in Musanze, Rwanda. Browse vehicle categories and order through WhatsApp.",
+        "/"
     );
+}
 
-    if (!category) return;
+function openCategory(id, options={}){
+    const category = categories.find(c => String(c.id) === String(id));
+    if(!category) return false;
 
-    document.getElementById("homePage")
-    .style.display="none";
+    currentCategory = category.id;
+    const categoryPath = "/category/" + encodeURIComponent(getCategorySlug(category));
+    if(options.updateHistory !== false && window.location.pathname !== categoryPath){
+        window.history.pushState({categoryId: category.id}, "", categoryPath);
+    }
 
+    document.getElementById("homePage").style.display="none";
 
     const productsPage = document.getElementById("productsPage");
     productsPage.style.display="block";
@@ -7434,27 +7485,50 @@ function openCategory(id){
     void productsPage.offsetWidth;
     productsPage.classList.add("page-enter");
 
+    document.getElementById("categoryTitle").textContent=category.name;
+    document.getElementById("categoryDescription").textContent=category.description || (category.name + " spare parts");
+    document.getElementById("searchInput").value="";
+    displayProducts(category.id);
 
-    document.getElementById("categoryTitle")
-    .textContent=category.name;
+    const pageDescription = (category.description || (category.name + " vehicle spare parts")) +
+        " at HIRWA SPAREPARTS SHOP in Musanze, Rwanda. Browse products and order through WhatsApp.";
+    setPageMetadata(category.name + " Spare Parts | HIRWA SPAREPARTS SHOP", pageDescription, categoryPath);
 
-
-    document.getElementById("categoryDescription")
-    .textContent=category.description;
-
-
-    document.getElementById("searchInput")
-    .value="";
-
-
-    displayProducts(id);
-
-    window.scrollTo({
-        top:0,
-        behavior:"smooth"
-    });
-
+    if(options.scroll !== false){
+        window.scrollTo({top:0, behavior:"smooth"});
+    }
+    return true;
 }
+
+function syncRouteFromLocation(){
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const categoryMatch = path.match(/^\/category\/([^/]+)$/i);
+
+    if(categoryMatch){
+        let requestedSlug = categoryMatch[1];
+        try{ requestedSlug = decodeURIComponent(requestedSlug); }catch(error){}
+        const category = categories.find(item =>
+            getCategorySlug(item).toLowerCase() === requestedSlug.toLowerCase() ||
+            String(item.id).toLowerCase() === requestedSlug.toLowerCase()
+        );
+
+        if(category){
+            return openCategory(category.id, {updateHistory:false, scroll:false});
+        }
+
+        // The cloud catalogue may still be loading. Keep the URL so it can be retried.
+        document.getElementById("homePage").style.display="block";
+        document.getElementById("productsPage").style.display="none";
+        currentCategory = "";
+        updateHomeMetadata();
+        return false;
+    }
+
+    goHome({updateHistory:false});
+    return true;
+}
+
+window.addEventListener("popstate", syncRouteFromLocation);
 
 
 /* ========================================================
@@ -8057,27 +8131,23 @@ function orderCart(){
    RETURN HOME
 ======================================================== */
 
-function goHome(){
+function goHome(options={}){
 
     closeMobileMenu();
-    document
-    .getElementById("homePage")
-    .style.display="block";
-
-
-    document
-    .getElementById("productsPage")
-    .style.display="none";
+    if(options.updateHistory !== false && (window.location.pathname !== "/" || window.location.hash)){
+        window.history.pushState({}, "", "/");
+    }
+    currentCategory = "";
+    document.getElementById("homePage").style.display="block";
+    document.getElementById("productsPage").style.display="none";
     document.getElementById("homePage").classList.remove("page-enter");
     void document.getElementById("homePage").offsetWidth;
     document.getElementById("homePage").classList.add("page-enter");
+    updateHomeMetadata();
 
-
-    window.scrollTo({
-        top:0,
-        behavior:"smooth"
-    });
-
+    if(options.scroll !== false){
+        window.scrollTo({top:0, behavior:"smooth"});
+    }
 }
 
 
@@ -8305,6 +8375,8 @@ function closeMobileMenu(){
 ======================================================== */
 
 updateCart();
+// Open a category directly when the visitor lands on /category/<category-name>.
+syncRouteFromLocation();
 startHeroTimer();
 
 // Pause the hero slider while the page is hidden, then resume when visible.

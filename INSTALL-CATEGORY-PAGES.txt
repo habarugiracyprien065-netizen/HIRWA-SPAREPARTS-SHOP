@@ -1,0 +1,15 @@
+HIRWA SPAREPARTS SHOP — CATEGORY PAGE UPDATE
+
+Files in this package:
+- index.html: updated website file with shareable category URLs.
+- _redirects: Cloudflare Pages rule so direct category links and refreshes load the website.
+
+Deploy:
+1. Keep your existing images/ folder, js/ folder, admin files, and all other website assets.
+2. Replace the existing root index.html with this updated index.html.
+3. Put _redirects in the same website root folder as index.html.
+4. Deploy the site to Cloudflare Pages.
+
+Category URLs will look like /category/sinotruk, /category/dongfeng, /category/fuso, /category/daihatsu, /category/canta, /category/engine-oils, /category/other-pieces, and /category/hot-deals-for-used. The exact URLs follow the category names in the loaded catalogue.
+
+The category pages use the existing product data, search, cart, and WhatsApp ordering functions. They share the same HTML template, but each category has its own URL and page title/description.
