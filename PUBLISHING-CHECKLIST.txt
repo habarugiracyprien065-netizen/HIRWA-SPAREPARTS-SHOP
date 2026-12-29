@@ -1,0 +1,55 @@
+HIRWA SPAREPARTS SHOP — OWNER-SECURED PUBLISHING CHECKLIST
+=========================================================
+
+WHAT IS INCLUDED
+----------------
+- index.html: storefront with public Supabase catalogue / promotion reads.
+- admin.html: owner-only sign-in; cloud catalogue, category and promotion editing.
+- js/default-shop-data.json: local starter data (8 categories, 480 products).
+- supabase-schema.sql: tables, owner allow-list, Row Level Security and Storage policies.
+- supabase-seed.sql: import the starter catalogue into Supabase.
+- OWNER-ACCESS-SETUP.sql: template for allow-listing the owner's Auth UUID.
+- js/supabase-config.js: project URL + publishable key placeholders.
+- README.txt: detailed setup and launch instructions.
+
+REQUIRED BEFORE USING ADMIN OR PUBLISHING
+-----------------------------------------
+[ ] Create a Supabase project.
+[ ] Run supabase-schema.sql in the Supabase SQL Editor.
+[ ] Create the single owner account in Supabase Authentication > Users.
+[ ] Disable public sign-ups in Supabase Auth settings.
+[ ] Copy the owner's Auth UUID and add it to public.admin_users using
+    OWNER-ACCESS-SETUP.sql after replacing the placeholder UUID.
+[ ] Run supabase-seed.sql to add the 8 categories and 480 starter products.
+[ ] Set the Project URL and publishable/anon key in js/supabase-config.js.
+[ ] Publish the full folder on HTTPS.
+[ ] Sign in to admin.html with the owner email and password.
+[ ] Confirm an unapproved account is rejected and signed out.
+[ ] Confirm an ordinary visitor can view the catalogue but cannot modify it.
+[ ] Test owner product/category/promotion edits and image uploads.
+[ ] Confirm edits appear in a separate customer browser after refresh.
+[ ] Restore the original images folder (it was not included in the source upload)
+    and replace missing relative image paths as needed.
+[ ] Export a JSON backup regularly and enable database backups in Supabase.
+[ ] Add delivery, return/refund, privacy and terms information before launch.
+
+SECURITY RULES
+--------------
+- Only a user ID listed in public.admin_users is granted admin write access.
+- Everyone in admin_users has owner-level editing permission; keep this list to
+  the shop owner unless you intentionally appoint another administrator.
+- The frontend contains only the Supabase publishable/anon key.
+- Never put a service_role / secret key in HTML, JavaScript, or a public ZIP.
+- Do not remove or weaken Row Level Security policies.
+- Product/category/promotion reads are public; writes require owner authorization.
+- Images are publicly viewable for the shop, but upload/update/delete requires
+  an allow-listed owner account.
+
+IMPORTANT LIMITATIONS
+---------------------
+The ZIP does not contain your Supabase project, its URL/key, or the owner's
+account/password. It cannot connect until you create those and complete the
+checklist. Without configuration, admin.html stays locked. The images folder was
+not supplied with the uploaded source HTML, so some existing image paths may
+need to be restored or replaced. The listed MTN number is a manual payment
+method, not an automatic payment gateway.
